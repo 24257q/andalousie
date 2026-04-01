@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+enum Gender {
+  Male
+  Female
+}
+
+enum TransactionType {
+  SALE
+  WITHDRAWAL
+}
+
+model Perfume {
+  id                  Int      @id @default(autoincrement())
+  code                String   @unique
+  name                String?
+  descriptionAr       String?  @db.Text
+  descriptionFr       String?  @db.Text
+  gender              Gender
+  quantity            Int      @default(0)
+  costPrice           Int      @default(2500)
+  defaultSellingPrice Int      @default(3500)
+  createdAt           DateTime @default(now())
+
+  sales Sale[]
+
+  @@index([gender])
+}
+
+model SiteSettings {
+  id                   Int      @id @default(1)
+  rentMonthly          Int      @default(75000)
+  electricityMonthly   Int      @default(7500)
+  whatsappPhone        String?  @default("+22200000000")
+  updatedAt            DateTime @updatedAt
+}
+
+model Sale {
+  id           Int      @id @default(autoincrement())
+  perfumeId    Int
+  quantity     Int
+  sellingPrice Int
+  totalPrice   Int
+  profit       Int
+  createdAt    DateTime @default(now())
+
+  perfume Perfume @relation(fields: [perfumeId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+  @@index([perfumeId])
+}
+
+model CashBox {
+  id        Int      @id @default(autoincrement())
+  balance   Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Transaction {
+  id        Int             @id @default(autoincrement())
+  type      TransactionType
+  amount    Int
+  note      String?
+  createdAt DateTime        @default(now())
+
+  @@index([createdAt])
+  @@index([type])
+}
